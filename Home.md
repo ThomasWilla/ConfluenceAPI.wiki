@@ -37,7 +37,7 @@ Connect-Confluence -BaseUrl "https://deinefirma.atlassian.net" -Email "du@firma.
 | [Add-ConfluenceAttachment](Add-ConfluenceAttachment) | Datei als Anhang hochladen |
 | [Save-ConfluenceAttachment](Save-ConfluenceAttachment) | Anhang lokal herunterladen |
 | [Remove-ConfluenceAttachment](Remove-ConfluenceAttachment) | Anhang löschen |
-| [ConvertTo-ConfluenceStorageFormat](ConvertTo-ConfluenceStorageFormat) | Text/HTML in Confluence-Storage-Format umwandeln |
+| [ConvertTo-ConfluenceStorageFormat](ConvertTo-ConfluenceStorageFormat) | Text/Markdown/HTML in Confluence-Storage-Format umwandeln |
 | [Set-ConfluenceProxyConfig](Set-ConfluenceProxyConfig) | Proxy-Profil in der Konfigurationsdatei anlegen/aktualisieren |
 
 ## Struktur
