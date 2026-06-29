@@ -51,9 +51,9 @@ ConvertTo-ConfluenceStorageFormat -InputText $md -Markdown
 ### Markdown-Tabelle aus PowerShell-Objekten erzeugen
 
 ```powershell
-$ConfluenceTableHeader = "||Tenant||Beschreibung||VR Name||IP Subnet||EPG Count||"
+$ConfluenceTableHeader = "||Tenant||Beschreibung||VRF Name||IP Subnet||Count||"
 $ConfluenceTableContent = foreach ($_result in ($result | Sort-Object -Property Tenant)) {
-    "`n| $($_result.Tenant) | $($_result.TenanDetailst) | $($_result.VRF_Name) | $($_result.VRF_prefix) | $($_result.EPG_Count) |"
+    "`n| $($_result.Tenant) | $($_result.TenanDetailst) | $($_result.VRF_Name) | $($_result.VRF_prefix) | $($_result.Count) |"
 }
 
 $Markdown = $ConfluenceTableHeader + ($ConfluenceTableContent -join "")
