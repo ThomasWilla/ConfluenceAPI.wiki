@@ -5,7 +5,7 @@ Listet die Anhänge einer Confluence-Seite auf.
 ## Syntax
 
 ```powershell
-Get-ConfluenceAttachment -PageId <String>
+Get-ConfluenceAttachment -PageId <String> [-FileNameFilter <String>]
 ```
 
 ## Parameter
@@ -13,11 +13,14 @@ Get-ConfluenceAttachment -PageId <String>
 | Parameter | Beschreibung |
 |---|---|
 | `-PageId` | ID der Seite. |
+| `-FileNameFilter` | Filtert nach exaktem Dateinamen. |
 
 ## Beispiel
 
 ```powershell
 Get-ConfluenceAttachment -PageId 12345
+
+Get-ConfluenceAttachment -PageId 12345 -FileNameFilter "report.pdf"
 ```
 
 ## Hinweise
