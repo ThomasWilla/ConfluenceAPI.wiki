@@ -1,6 +1,6 @@
 # Connect-Confluence
 
-Stellt eine Verbindung zu Confluence Cloud her. Unterstützt API-Token (Basic Auth) und OAuth2 Bearer Token. Muss vor allen anderen Befehlen aufgerufen werden.
+Stellt eine Verbindung zu Confluence Cloud her. Unterstützt API-Token (Basic Auth), OAuth2 Bearer Token und OAuth2 Service Accounts (Client Credentials). Muss vor allen anderen Befehlen aufgerufen werden.
 
 ## Syntax
 
@@ -10,8 +10,13 @@ Connect-Confluence -BaseUrl <String> -Email <String> -ApiToken <Object>
     [-ProxyServer <String>] [-ProxyConfigPath <String>]
     [-ProxyUrl <String>] [-ProxyUseDefaultCredentials] [-ProxyCredential <PSCredential>]
 
-# OAuth2 Bearer Token
+# OAuth2 Bearer Token (bereits vorhandener Access Token, z.B. aus 3LO-Flow)
 Connect-Confluence -BaseUrl <String> -AccessToken <Object>
+    [-ProxyServer <String>] [-ProxyConfigPath <String>]
+    [-ProxyUrl <String>] [-ProxyUseDefaultCredentials] [-ProxyCredential <PSCredential>]
+
+# OAuth2 Service Account (Client Credentials, 2LO)
+Connect-Confluence -BaseUrl <String> -ClientId <String> -ClientSecret <Object>
     [-ProxyServer <String>] [-ProxyConfigPath <String>]
     [-ProxyUrl <String>] [-ProxyUseDefaultCredentials] [-ProxyCredential <PSCredential>]
 ```
@@ -23,7 +28,9 @@ Connect-Confluence -BaseUrl <String> -AccessToken <Object>
 | `-BaseUrl` | z.B. `https://deinedomain.atlassian.net`. Ein angehängtes `/wiki` wird automatisch entfernt. |
 | `-Email` | Atlassian-Account-E-Mail. Nur bei Basic Auth. |
 | `-ApiToken` | API-Token ([id.atlassian.com](https://id.atlassian.com/manage-profile/security/api-tokens)) als String oder SecureString. Nur bei Basic Auth. |
-| `-AccessToken` | OAuth2 Bearer Access Token als String oder SecureString. Alternativ zu `-Email`/`-ApiToken`. |
+| `-AccessToken` | OAuth2 Bearer Access Token als String, SecureString oder PSCredential (Token im Password-Feld). Alternativ zu `-Email`/`-ApiToken`. |
+| `-ClientId` | Client ID eines OAuth 2.0 Service-Account-Credentials (Atlassian Administration → Directory → Service accounts). |
+| `-ClientSecret` | Client Secret des Service-Account-Credentials, als String, SecureString oder PSCredential (Secret im Password-Feld). |
 | `-ProxyServer` | Name eines Proxy-Profils aus der Konfigurationsdatei, z.B. `server-proxy` oder `client-proxy`. Unterstützt Tab-Completion. Siehe [Set-ConfluenceProxyConfig](Set-ConfluenceProxyConfig). |
 | `-ProxyConfigPath` | Pfad zur Proxy-Konfigurationsdatei. Standard: `<Modulstamm>\Configurations\ProxyConfig.json`. |
 | `-ProxyUrl` | Alternative zu `-ProxyServer`: Proxy-URI direkt angeben. |
@@ -39,6 +46,9 @@ Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -Email "ich@firma
 # OAuth2 Bearer Token
 Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -AccessToken $BearerToken
 
+# OAuth2 Service Account (Client Credentials)
+Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -ClientId $ClientId -ClientSecret (Read-Host -AsSecureString)
+
 # Mit Proxy-Profil aus der Konfigurationsdatei
 Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -Email "ich@firma.ch" -ApiToken $Token -ProxyServer "client-proxy"
 
@@ -49,10 +59,16 @@ Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -Email "ich@firma
 ## Hinweise
 
 - Wirft einen Fehler, wenn der Verbindungstest (`GET /wiki/api/v2/spaces`) fehlschlägt.
-- Für den OAuth2-Flow (Bezug des Access Tokens via Authorization Code Grant) sind folgende Schritte nötig:
+- Für den OAuth2-3LO-Flow (Bezug eines Access Tokens via Authorization Code Grant, für `-AccessToken`) sind folgende Schritte nötig:
   1. Atlassian OAuth 2.0 App unter [developer.atlassian.com](https://developer.atlassian.com/console/myapps/) erstellen
   2. Callback-URL konfigurieren und `offline_access read:confluence-space.summary` Scopes aktivieren
   3. Access Token via Authorization Code / PKCE-Flow beziehen
   4. Token als `-AccessToken` übergeben
-- Gibt ein Objekt mit `BaseUrl`, `AuthMethod` (`BasicAuth` oder `OAuth2`), `Email` und `ProxyUrl` zurück.
+- Für **OAuth2 Service Accounts** (`-ClientId`/`-ClientSecret`, kein Browser-Login nötig):
+  1. Credential unter **Atlassian Administration → Directory → Service accounts → Create credentials** erstellen (nicht über developer.atlassian.com)
+  2. Benötigte Scopes dabei direkt auswählen, u.a. `read:space:confluence` (Pflicht für den Verbindungstest), plus je nach Bedarf `read:page:confluence`, `read:attachment:confluence`, `read:label:confluence` sowie die entsprechenden `write:`/`delete:`-Scopes
+  3. Der Service Account benötigt zusätzlich Produktzugriff auf Confluence auf der jeweiligen Site (wie ein normaler Nutzer)
+  4. Token wird intern per `client_credentials`-Grant gegen `https://auth.atlassian.com/oauth/token` geholt, ist 60 Minuten gültig und wird bei jedem `Connect-Confluence`-Aufruf neu bezogen (kein Refresh-Token nötig)
+- **Wichtig:** OAuth2-Bearer-Tokens (sowohl `-AccessToken` als auch `-ClientId`/`-ClientSecret`) werden nicht gegen die Tenant-Domain selbst validiert. Das Modul ermittelt intern die Cloud-ID über den unauthentifizierten Endpoint `<BaseUrl>/_edge/tenant_info` und leitet alle API-Aufrufe über `https://api.atlassian.com/ex/confluence/{cloudId}/...` statt direkt über `<BaseUrl>`. Bei Basic Auth (API-Token) läuft alles weiterhin direkt über die Tenant-Domain.
+- Gibt ein Objekt mit `BaseUrl`, `AuthMethod` (`BasicAuth`, `OAuth2` oder `ServiceAccount`), `Email`, `ClientId`, `TokenExpiresAt` und `ProxyUrl` zurück.
 - Siehe auch [Disconnect-Confluence](Disconnect-Confluence).
