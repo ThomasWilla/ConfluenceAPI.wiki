@@ -59,6 +59,7 @@ Connect-Confluence -BaseUrl "https://meinefirma.atlassian.net" -Email "ich@firma
 ## Hinweise
 
 - Wirft einen Fehler, wenn der Verbindungstest (`GET /wiki/api/v2/spaces`) fehlschlägt.
+- **Gescopte API-Tokens ("API tokens with scopes") und/oder Custom Domains:** Klassische (nicht gescopte) API-Tokens funktionieren mit Basic Auth direkt gegen die Site-Domain. **Gescopte Tokens funktionieren dort nicht** — die Anfrage schlägt nicht fehl, sondern läuft still als **anonymer Zugriff** (öffentliche Inhalte funktionieren, private Spaces/Seiten liefern `404`). Gescopte Tokens müssen über das Gateway `https://api.atlassian.com/ex/confluence/{cloudId}` angesprochen werden — diese URL direkt als `-BaseUrl` übergeben. Cloud-ID unauthentifiziert abrufbar über `https://deinefirma.atlassian.net/_edge/tenant_info`.
 - Für den OAuth2-3LO-Flow (Bezug eines Access Tokens via Authorization Code Grant, für `-AccessToken`) sind folgende Schritte nötig:
   1. Atlassian OAuth 2.0 App unter [developer.atlassian.com](https://developer.atlassian.com/console/myapps/) erstellen
   2. Callback-URL konfigurieren und `offline_access read:confluence-space.summary` Scopes aktivieren

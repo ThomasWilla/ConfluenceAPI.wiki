@@ -25,3 +25,4 @@ Add-ConfluenceAttachment -PageId 12345 -FilePath "C:\Dateien\bericht.pdf" -Comme
 ## Hinweise
 
 - Nutzt aus Kompatibilitätsgründen die Confluence-v1-API (`POST /wiki/rest/api/content/{id}/child/attachment`) für den Multipart-Upload, nicht v2.
+- Der Multipart-Body wird intern manuell als Byte-Array gebaut (nicht über `Invoke-RestMethod -Form`, das erst ab PowerShell 6+ existiert) — funktioniert dadurch sowohl unter Windows PowerShell 5.1 als auch PowerShell 7+, inklusive Sonderzeichen in Dateiname und Kommentar.
